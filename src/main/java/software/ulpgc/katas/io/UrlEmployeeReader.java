@@ -3,44 +3,24 @@ package software.ulpgc.katas.io;
 import software.ulpgc.katas.model.Employee;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
+import java.net.URI;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.List;
 
 public class UrlEmployeeReader implements EmployeeReader {
-    private final URL url;
+    private final String url;
 
-
-    public UrlEmployeeReader(URL url) {
+    public UrlEmployeeReader(String url) {
         this.url = url;
     }
 
     @Override
-    public List<Employee> readAll(){
+    public List<Employee> readAll() {
         try {
-            return loadFrom(url.openStream());
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private List<Employee> loadFrom(InputStream in) throws IOException {
-        try (Reader reader = new InputStreamReader(in)) {
-            return loadFrom(reader);
-        }
-    }
-
-    private List<Employee> loadFrom(Reader reader) throws IOException {
-        return loadFrom(reader.readAllLines());
-    }
-
-    private List<Employee> loadFrom(List<String> strings) {
-        List<Employee> employees = new ArrayList<>();
-        for (String string : strings) {
-            list
+            URL target = URI.create(url).toURL();
+            return new StreamEmployeeReader(target.openStream()).readAll();
+        } catch (IllegalArgumentException | IOException e) {
+            throw new IllegalStateException("Cannot load employees from URL (" + url + "): " + e.getMessage(), e);
         }
     }
 }

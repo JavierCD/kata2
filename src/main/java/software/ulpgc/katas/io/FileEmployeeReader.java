@@ -18,7 +18,6 @@ public class FileEmployeeReader implements EmployeeReader {
     public List<Employee> readAll() {
         try {
             return new StreamEmployeeReader(new FileInputStream(file)).readAll();
-
         } catch (FileNotFoundException e) {
             throw new IllegalStateException("File not found: " + file.getPath(), e);
         }
